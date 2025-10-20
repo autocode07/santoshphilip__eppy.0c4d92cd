@@ -44,7 +44,7 @@ def almostequal(first, second, places=7, printit=True):
     if round(abs(second - first), places) != 0:
         if printit:
             print(round(abs(second - first), places))
-            print("notalmost: %s != %s to %i places" % (first, second, places))
+            print((first, second, places) % "notalmost: %s != %s to %i places")
         return False
     else:
         return True
