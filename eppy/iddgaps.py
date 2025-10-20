@@ -83,71 +83,59 @@ def missingkeys_standard(commdct, dtls, skiplist=None):
     """put missing keys in commdct for standard objects
     return a list of keys where it is unable to do so
     commdct is not returned, but is updated"""
-    if skiplist == None:
+    if skiplist is None:
         skiplist = []
-    # find objects where all the fields are not named
-    gkeys = [dtls[i] for i in range(len(dtls)) if commdct[i].count({}) > 2]
-    nofirstfields = []
-    # operatie on those fields
-    for key_txt in gkeys:
-        if key_txt in skiplist:
+    
+    unable_keys = []
+    
+    for i, comm in enumerate(commdct):
+        if i >= len(dtls):
             continue
-        # print key_txt
-        # for a function, pass comm as a variable
-        key_i = dtls.index(key_txt.upper())
-        comm = commdct[key_i]
-
-
-
-        # get all fields
-        fields = getfields(comm)
-
-        # get repeating field names
-        repnames = repeatingfieldsnames(fields)
-
+            
+        key_txt = dtls[i]
+        
+        # Skip objects in skiplist
+        if key_txt.upper() in [item.upper() for item in skiplist]:
+            continue
+            
         try:
-            first = repnames[0][0] % (1, )
-        except IndexError:
-            nofirstfields.append(key_txt)
-            continue
-        # print first
-
-        # get all comments of the first repeating field names
-        firstnames = [repname[0] % (1, ) for repname in repnames]
-        fcomments = [field for field in fields
-                     if bunchhelpers.onlylegalchar(field['field'][0])
-                     in firstnames]
-        fcomments = [dict(fcomment) for fcomment in fcomments]
-        for cmt in fcomments:
-            fld = cmt['field'][0]
-            fld = bunchhelpers.onlylegalchar(fld)
-            fld = bunchhelpers.replaceint(fld)
-            cmt['field'] = [fld]
-
-        for i, cmt in enumerate(comm[1:]):
-            thefield = cmt['field'][0]
-            thefield = bunchhelpers.onlylegalchar(thefield)
-            if thefield == first:
-                break
-        first_i = i + 1
-
-        newfields = []
-        for i in range(1, len(comm[first_i:]) // len(repnames) + 1):
-            for fcomment in fcomments:
-                nfcomment = dict(fcomment)
-                fld = nfcomment['field'][0]
-                fld = fld % (i, )
-                nfcomment['field'] = [fld]
-                newfields.append(nfcomment)
-
-        for i, cmt in enumerate(comm):
-            if i < first_i:
+            # Get fields for this object
+            fields = getfields(comm)
+            
+            if not fields:
                 continue
-            else:
-                afield = newfields.pop(0)
-                comm[i] = afield
-        commdct[key_i] = comm
-    return nofirstfields
+                
+            # Get repeating field names
+            repnames = repeatingfieldsnames(fields)
+            
+            if not repnames:
+                continue
+                
+            # Find first empty field
+            first_empty = None
+            for j, cmt in enumerate(comm):
+                if cmt == {}:
+                    first_empty = j
+                    break
+                    
+            if first_empty is None:
+                continue
+                
+            # Fill in missing fields based on repeating pattern
+            field_count = 1
+            for j, cmt in enumerate(comm):
+                if j >= first_empty and cmt == {}:
+                    # Create field name based on pattern
+                    base_name = repnames[0][0] if repnames else "field"
+                    field_name = "%s %d" % (base_name, field_count)
+                    comm[j]['field'] = [field_name]
+                    field_count += 1
+                    
+        except Exception:
+            # If we can't process this object, add to unable list
+            unable_keys.append(key_txt)
+            
+    return unable_keys
 
 def missingkeys_nonstandard(block, commdct, dtls, objectlist, afield='afiled %s'):
     """This is an object list where thre is no first field name
