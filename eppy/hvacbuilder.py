@@ -1093,14 +1093,6 @@ def replacebranch(idf, loop, branch,
             # rename end nodes
             comps = getbranchcomponents(idf, thebranch)
             if isfirst:
-                comp = comps[0]
-                inletnodename = getnodefieldname(
-                    comp,
-                    "Inlet_Node_Name", fluid)
-                comp[inletnodename] = [
-                    comp[inletnodename],
-                    loop[flnames[0]]]  # Plant_Side_Inlet_Node_Name
-            else:
                 comp = comps[-1]
                 outletnodename = getnodefieldname(
                     comp,
@@ -1108,6 +1100,14 @@ def replacebranch(idf, loop, branch,
                 comp[outletnodename] = [
                     comp[outletnodename],
                     loop[flnames[1]]]  # .Plant_Side_Outlet_Node_Name
+            else:
+                comp = comps[0]
+                inletnodename = getnodefieldname(
+                    comp,
+                    "Inlet_Node_Name", fluid)
+                comp[inletnodename] = [
+                    comp[inletnodename],
+                    loop[flnames[0]]]  # Plant_Side_Inlet_Node_Name
     # -------- testing ---------
     testn = doingtesting(testing, testn)
     if testn == None:
