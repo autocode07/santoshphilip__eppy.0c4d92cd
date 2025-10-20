@@ -36,8 +36,6 @@ def iddversiontuple(afile):
     except AttributeError:
         pass
     line = line1.strip()
-    if line1 == '':
-        return (0,)
     vers = line.split()[-1]
     return versiontuple(vers)
 
