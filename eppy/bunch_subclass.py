@@ -253,63 +253,6 @@ class EpBunch(Bunch):
         """
         return get_referenced_object(self, fieldname)
 
-    def __setattr__(self, name, value):
-        try:
-            origname = self['__functions'][name]
-            # TODO: unit test never hits here so what is it for?
-            self[origname] = value
-        except KeyError:
-            pass
-
-        try:
-            name = self['__aliases'][name]  # get original name of the alias
-        except KeyError:
-            pass
-
-        if name in ('__functions', '__aliases'):  # just set the new value
-            self[name] = value
-            return None
-        elif name in ('obj', 'objls', 'objidd', 'theidf'):  # let Bunch handle it
-            super(EpBunch, self).__setattr__(name, value)
-            return None
-        elif name in self.fieldnames:  # set the value, extending if needed
-            i = self.fieldnames.index(name)
-            try:
-                self.fieldvalues[i] = value
-            except IndexError:
-                extendlist(self.fieldvalues, i)
-                self.fieldvalues[i] = value
-        else:
-            astr = "unable to find field %s" % (name,)
-            raise BadEPFieldError(astr)  # TODO: could raise AttributeError
-
-    def __getattr__(self, name):
-        try:
-            func = self['__functions'][name]
-            return func(self)
-        except KeyError:
-            pass
-
-        try:
-            name = self['__aliases'][name]
-        except KeyError:
-            pass
-
-        if name == '__functions':
-            return self['__functions']
-        elif name in ('__aliases', 'obj', 'objls', 'objidd', 'theidf'):
-            # unit test
-            return super(EpBunch, self).__getattr__(name)
-        elif name in self.fieldnames:
-            i = self.fieldnames.index(name)
-            try:
-                return self.fieldvalues[i]
-            except IndexError:
-                return ''
-        else:
-            astr = "unable to find field %s" % (name,)
-            raise BadEPFieldError(astr)
-
     def __getitem__(self, key):
         if key in ('obj', 'objls', 'objidd',
                 '__functions', '__aliases', 'theidf'):
